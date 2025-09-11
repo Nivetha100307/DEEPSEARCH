@@ -1,0 +1,2083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KMRL Document Management System | Government of India</title>
+    <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='40' fill='%2300a693'/><text x='50' y='60' text-anchor='middle' fill='white' font-family='Arial' font-size='24' font-weight='bold'>K</text></svg>">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-turquoise: #00a693;
+            --light-turquoise: #4dd0e1;
+            --dark-turquoise: #00695c;
+            --very-light-turquoise: #e0f7fa;
+            --white: #ffffff;
+            --off-white: #fafafa;
+            --light-gray: #f5f5f5;
+            --medium-gray: #e0e0e0;
+            --dark-gray: #424242;
+            --text-primary: #212121;
+            --text-secondary: #757575;
+            --success: #4caf50;
+            --error: #f44336;
+            --warning: #ff9800;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--very-light-turquoise) 0%, var(--white) 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* Government Header */
+        .gov-header {
+            background: var(--white);
+            border-bottom: 3px solid var(--primary-turquoise);
+            padding: 10px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .gov-header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .gov-logos {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .gov-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .gov-logo img {
+            width: 50px;
+            height: 50px;
+        }
+
+        .gov-text {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        /* Login Page Styles */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: calc(100vh - 80px);
+            padding: 20px;
+        }
+
+        .login-card {
+            background: var(--white);
+            border-radius: 8px;
+            box-shadow: 0 8px 32px rgba(0,166,147,0.1);
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+            border: 1px solid var(--medium-gray);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--very-light-turquoise);
+            padding-bottom: 20px;
+        }
+
+        .login-header .official-badge {
+            background: var(--primary-turquoise);
+            color: var(--white);
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            margin-bottom: 15px;
+            display: inline-block;
+        }
+
+        .login-header h1 {
+            color: var(--primary-turquoise);
+            margin-bottom: 8px;
+            font-size: 26px;
+            font-weight: 600;
+        }
+
+        .login-header p {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--text-primary);
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--medium-gray);
+            border-radius: 6px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: var(--white);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-turquoise);
+            box-shadow: 0 0 0 3px rgba(0,166,147,0.1);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary-turquoise);
+            color: var(--white);
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+        }
+
+        .login-btn:hover {
+            background: var(--dark-turquoise);
+            transform: translateY(-1px);
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: var(--error);
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+            display: none;
+            border-left: 4px solid var(--error);
+        }
+
+        /* Dashboard Layout */
+        .dashboard {
+            display: none;
+            min-height: 100vh;
+            background: var(--off-white);
+        }
+
+        .dashboard.active {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            grid-template-rows: 70px 1fr;
+            grid-template-areas: 
+                "sidebar navbar"
+                "sidebar main";
+        }
+
+        .navbar {
+            grid-area: navbar;
+            background: var(--white);
+            border-bottom: 1px solid var(--medium-gray);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .navbar-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary-turquoise);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .official-badge-small {
+            background: var(--primary-turquoise);
+            color: var(--white);
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-size: 9px;
+            font-weight: 600;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-turquoise), var(--light-turquoise));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .user-role {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .logout-btn {
+            background: var(--error);
+            color: var(--white);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: #d32f2f;
+        }
+
+        .sidebar {
+            grid-area: sidebar;
+            background: var(--white);
+            border-right: 1px solid var(--medium-gray);
+            padding: 0;
+            box-shadow: 2px 0 8px rgba(0,0,0,0.05);
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--medium-gray);
+            background: var(--very-light-turquoise);
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-brand h2 {
+            font-size: 18px;
+            color: var(--primary-turquoise);
+            font-weight: 700;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+            padding: 16px 0;
+        }
+
+        .sidebar-nav li {
+            margin: 0;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            padding: 16px 24px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .sidebar-nav a:hover {
+            background: var(--very-light-turquoise);
+            color: var(--primary-turquoise);
+            border-right: 3px solid var(--primary-turquoise);
+        }
+
+        .sidebar-nav a.active {
+            background: var(--very-light-turquoise);
+            color: var(--primary-turquoise);
+            border-right: 3px solid var(--primary-turquoise);
+            font-weight: 600;
+        }
+
+        .sidebar-nav .icon {
+            margin-right: 12px;
+            font-size: 18px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .main-content {
+            grid-area: main;
+            padding: 32px;
+            overflow-y: auto;
+            background: var(--off-white);
+        }
+
+        /* Page Styles */
+        .page {
+            display: none;
+            background: var(--white);
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            padding: 32px;
+            border: 1px solid var(--medium-gray);
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--very-light-turquoise);
+        }
+
+        .page-header h1 {
+            color: var(--primary-turquoise);
+            font-size: 28px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .page-header p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* Dashboard Home */
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 24px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border-left: 4px solid var(--primary-turquoise);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .stat-card h3 {
+            color: var(--text-primary);
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary-turquoise);
+            margin-bottom: 8px;
+        }
+
+        .stat-subtitle {
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        .quick-actions {
+            margin-top: 32px;
+        }
+
+        .quick-actions h3 {
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            font-size: 18px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: var(--primary-turquoise);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--dark-turquoise);
+        }
+
+        .btn-secondary {
+            background: var(--white);
+            color: var(--primary-turquoise);
+            border: 2px solid var(--primary-turquoise);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary-turquoise);
+            color: var(--white);
+        }
+
+        /* Upload Page */
+        .upload-area {
+            border: 3px dashed var(--medium-gray);
+            border-radius: 8px;
+            padding: 48px 32px;
+            text-align: center;
+            margin-bottom: 32px;
+            transition: all 0.3s ease;
+            background: var(--off-white);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--primary-turquoise);
+            background: var(--very-light-turquoise);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            color: var(--primary-turquoise);
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .file-input {
+            margin: 20px 0;
+        }
+
+        .file-input input[type="file"] {
+            display: none;
+        }
+
+        .file-input label {
+            display: inline-block;
+            padding: 12px 24px;
+            background: var(--primary-turquoise);
+            color: var(--white);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .file-input label:hover {
+            background: var(--dark-turquoise);
+        }
+
+        .upload-btn {
+            background: var(--success);
+            color: var(--white);
+            border: none;
+            padding: 14px 32px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .upload-btn:hover:not(:disabled) {
+            background: #43a047;
+        }
+
+        .upload-btn:disabled {
+            background: var(--medium-gray);
+            cursor: not-allowed;
+        }
+
+        /* Table Styles */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: var(--white);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--medium-gray);
+        }
+
+        .data-table th {
+            background: var(--very-light-turquoise);
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .data-table tr:hover {
+            background: var(--off-white);
+        }
+
+        .table-action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-right: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-view {
+            background: var(--light-turquoise);
+            color: var(--white);
+        }
+
+        .btn-view:hover {
+            background: var(--primary-turquoise);
+        }
+
+        .btn-delete {
+            background: var(--error);
+            color: var(--white);
+        }
+
+        .btn-delete:hover {
+            background: #d32f2f;
+        }
+
+        /* OCR/NLP Results */
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            margin-top: 32px;
+        }
+
+        .result-section {
+            background: var(--off-white);
+            padding: 24px;
+            border-radius: 8px;
+            border: 1px solid var(--medium-gray);
+        }
+
+        .result-section h3 {
+            margin-bottom: 16px;
+            color: var(--primary-turquoise);
+            font-size: 18px;
+        }
+
+        .result-section textarea {
+            width: 100%;
+            height: 200px;
+            border: 2px solid var(--medium-gray);
+            border-radius: 6px;
+            padding: 16px;
+            font-family: 'Courier New', monospace;
+            resize: vertical;
+            background: var(--white);
+        }
+
+        .result-section textarea:focus {
+            outline: none;
+            border-color: var(--primary-turquoise);
+        }
+
+        /* Chatbot */
+        .chat-container {
+            height: 500px;
+            border: 2px solid var(--medium-gray);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            background: var(--white);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: var(--off-white);
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            background: var(--white);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .message.user .message-content {
+            background: var(--primary-turquoise);
+            color: var(--white);
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--medium-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-size: 14px;
+            font-weight: 600;
+            margin-right: 12px;
+        }
+
+        .message.user .message-avatar {
+            background: var(--primary-turquoise);
+            margin-right: 0;
+            margin-left: 12px;
+        }
+
+        .chat-input {
+            display: flex;
+            padding: 20px;
+            background: var(--white);
+            border-top: 1px solid var(--medium-gray);
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid var(--medium-gray);
+            border-radius: 24px;
+            margin-right: 12px;
+            font-size: 14px;
+        }
+
+        .chat-input input:focus {
+            outline: none;
+            border-color: var(--primary-turquoise);
+        }
+
+        .chat-send {
+            background: var(--primary-turquoise);
+            color: var(--white);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 24px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .chat-send:hover {
+            background: var(--dark-turquoise);
+        }
+
+        /* Success/Error Messages */
+        .success-message {
+            background: #e8f5e8;
+            color: var(--success);
+            padding: 16px;
+            border-radius: 6px;
+            margin: 16px 0;
+            display: none;
+            border-left: 4px solid var(--success);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state .icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            display: block;
+            color: var(--medium-gray);
+        }
+
+        .empty-state h3 {
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--white);
+            border-top: 1px solid var(--medium-gray);
+            padding: 20px 0;
+            margin-top: 40px;
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            color: var(--text-secondary);
+            font-size: 12px;
+        }
+
+        /* Security Banner */
+        .security-banner {
+            background: linear-gradient(135deg, var(--primary-turquoise), var(--dark-turquoise));
+            color: var(--white);
+            padding: 8px 0;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .dashboard.active {
+                grid-template-columns: 1fr;
+                grid-template-areas: 
+                    "navbar"
+                    "main";
+            }
+            
+            .sidebar {
+                display: none;
+            }
+            
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid var(--medium-gray);
+            border-radius: 50%;
+            border-top-color: var(--primary-turquoise);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Utility Classes */
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .mb-3 { margin-bottom: 1rem; }
+        .mt-3 { margin-top: 1rem; }
+    </style>
+</head>
+<body>
+    <!-- Security Banner -->
+    <div class="security-banner">
+        🔒 Government of India - Secure Document Management System | For Official Use Only
+    </div>
+
+    <!-- Government Header -->
+    <header class="gov-header">
+        <div class="gov-header-content">
+            <div class="gov-logos">
+                <div class="gov-logo">
+                    <!-- Indian Government Emblem -->
+                    <svg width="50" height="50" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="45" fill="#FF6600" stroke="#000080" stroke-width="2"/>
+                        <circle cx="50" cy="50" r="35" fill="#FFFFFF"/>
+                        <circle cx="50" cy="50" r="25" fill="#138808"/>
+                        <circle cx="50" cy="50" r="8" fill="#000080"/>
+                        <text x="50" y="85" text-anchor="middle" font-size="8" fill="#000080" font-weight="bold">सत्यमेव जयते</text>
+                    </svg>
+                    <div class="gov-text">
+                        <strong>Government of India</strong><br>
+                        75 Years of Independence
+                    </div>
+                </div>
+                <div class="gov-logo">
+                    <!-- KMRL Logo -->
+                    <svg width="50" height="50" viewBox="0 0 100 100">
+                        <rect x="10" y="10" width="80" height="80" fill="#00a693" rx="10"/>
+                        <text x="50" y="35" text-anchor="middle" font-size="16" fill="white" font-weight="bold">KMRL</text>
+                        <circle cx="30" cy="60" r="8" fill="white"/>
+                        <circle cx="50" cy="60" r="8" fill="white"/>
+                        <circle cx="70" cy="60" r="8" fill="white"/>
+                        <rect x="25" y="70" width="50" height="4" fill="white"/>
+                    </svg>
+                    <div class="gov-text">
+                        <strong>Kochi Metro Rail Ltd.</strong><br>
+                        Kerala, India
+                    </div>
+                </div>
+            </div>
+            <div class="gov-text">
+                <strong>Document Management System</strong><br>
+                Version 2.1 | Last Updated: 2024
+            </div>
+        </div>
+    </header>
+
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <span class="official-badge">GOVERNMENT OF INDIA</span>
+                <h1>KMRL DMS</h1>
+                <p>Kochi Metro Rail Limited - Document Management System</p>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="email">Official Email ID</label>
+                    <input type="email" id="email" required placeholder="name@kmrl.gov.in">
+                </div>
+                <div class="form-group">
+                    <label for="password">Secure Password</label>
+                    <input type="password" id="password" required placeholder="Enter your password">
+                </div>
+                <div class="form-group">
+                    <label for="role">Designation</label>
+                    <select id="role" required>
+                        <option value="">Select your designation</option>
+                        <option value="Finance Analyst">Finance Analyst</option>
+                        <option value="HR Manager">HR Manager</option>
+                        <option value="System Administrator">System Administrator</option>
+                        <option value="Project Manager">Project Manager</option>
+                        <option value="Operations Manager">Operations Manager</option>
+                        <option value="Safety Officer">Safety Officer</option>
+                        <option value="Technical Officer">Technical Officer</option>
+                    </select>
+                </div>
+                <button type="submit" class="login-btn">SECURE LOGIN</button>
+                <div id="errorMessage" class="error-message"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="dashboard">
+        <!-- Navbar -->
+        <nav class="navbar">
+            <div class="navbar-title">
+                KMRL Document Management System
+                <span class="official-badge-small">OFFICIAL</span>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">U</div>
+                <div class="user-details">
+                    <div class="user-name" id="userName">User Name</div>
+                    <div class="user-role" id="userRole">Designation</div>
+                </div>
+                <button class="logout-btn" onclick="logout()">LOGOUT</button>
+            </div>
+        </nav>
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <svg width="32" height="32" viewBox="0 0 100 100">
+                        <rect x="10" y="10" width="80" height="80" fill="#00a693" rx="10"/>
+                        <text x="50" y="35" text-anchor="middle" font-size="16" fill="white" font-weight="bold">KMRL</text>
+                        <circle cx="30" cy="60" r="6" fill="white"/>
+                        <circle cx="50" cy="60" r="6" fill="white"/>
+                        <circle cx="70" cy="60" r="6" fill="white"/>
+                        <rect x="25" y="70" width="50" height="3" fill="white"/>
+                    </svg>
+                    <h2>DocuFlow</h2>
+                </div>
+            </div>
+            <ul class="sidebar-nav">
+                <li><a href="#" onclick="showPage('dashboardHome')" class="nav-link active">
+                    <span class="icon">🏠</span>Dashboard
+                </a></li>
+                <li><a href="#" onclick="showPage('uploadPage')" class="nav-link">
+                    <span class="icon">📤</span>Upload Document
+                </a></li>
+                <li><a href="#" onclick="showPage('uploadsPage')" class="nav-link">
+                    <span class="icon">📋</span>Document Registry
+                </a></li>
+                <li><a href="#" onclick="showPage('ocrPage')" class="nav-link">
+                    <span class="icon">🔍</span>OCR Analysis
+                </a></li>
+                <li><a href="#" onclick="showPage('chatbotPage')" class="nav-link">
+                    <span class="icon">💬</span>AI Assistant
+                </a></li>
+                <li><a href="#" onclick="showPage('reportsPage')" class="nav-link">
+                    <span class="icon">📊</span>Reports
+                </a></li>
+                <li><a href="#" onclick="showPage('settingsPage')" class="nav-link">
+                    <span class="icon">⚙️</span>Settings
+                </a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Home -->
+            <div id="dashboardHome" class="page active">
+                <div class="page-header">
+                    <h1>Welcome, <span id="welcomeRole">User</span></h1>
+                    <p>Kochi Metro Rail Limited - Official Document Management Portal</p>
+                </div>
+                
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <h3>📄 Total Documents</h3>
+                        <div class="stat-number" id="totalUploads">0</div>
+                        <div class="stat-subtitle">Uploaded this month</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>🔄 Processing Status</h3>
+                        <div class="stat-number">100%</div>
+                        <div class="stat-subtitle">System operational</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>🔐 Security Level</h3>
+                        <div class="stat-number">HIGH</div>
+                        <div class="stat-subtitle">Government grade encryption</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>⏰ Last Activity</h3>
+                        <div class="stat-number" id="lastActivity">Today</div>
+                        <div class="stat-subtitle">Document uploaded</div>
+                    </div>
+                </div>
+
+                <div class="quick-actions">
+                    <h3>Quick Actions</h3>
+                    <div class="action-buttons">
+                        <button onclick="showPage('uploadPage')" class="action-btn btn-primary">
+                            📤 Upload New Document
+                        </button>
+                        <button onclick="showPage('uploadsPage')" class="action-btn btn-secondary">
+                            📋 View Document Registry
+                        </button>
+                        <button onclick="showPage('ocrPage')" class="action-btn btn-secondary">
+                            🔍 Run OCR Analysis
+                        </button>
+                        <button onclick="showPage('reportsPage')" class="action-btn btn-secondary">
+                            📊 Generate Reports
+                        </button>
+                    </div>
+                </div>
+
+                <div style="margin-top: 40px; padding: 24px; background: var(--very-light-turquoise); border-radius: 8px; border-left: 4px solid var(--primary-turquoise);">
+                    <h3 style="color: var(--primary-turquoise); margin-bottom: 12px;">🛡️ Security Notice</h3>
+                    <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.6;">
+                        This is a secure government system. All activities are monitored and logged. 
+                        Unauthorized access is prohibited and may result in legal action. 
+                        Please ensure all uploaded documents comply with KMRL data classification policies.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Upload Page -->
+            <div id="uploadPage" class="page">
+                <div class="page-header">
+                    <h1>Document Upload Center</h1>
+                    <p>Upload official documents securely to KMRL Document Management System</p>
+                </div>
+
+                <div class="upload-area" id="uploadArea">
+                    <span class="upload-icon">🏛️</span>
+                    <h3>Secure Government Document Upload</h3>
+                    <p>Drag & drop official files here or click below to browse</p>
+                    <p style="font-size: 12px; color: var(--text-secondary); margin-top: 8px;">
+                        Supported formats: PDF, DOC, DOCX, JPG, PNG, GIF | Max size: 50MB per file
+                    </p>
+                    <div class="file-input">
+                        <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.gif" multiple>
+                        <label for="fileInput">BROWSE SECURE FILES</label>
+                    </div>
+                    <div id="selectedFiles" class="mb-3"></div>
+                    
+                    <div style="margin: 20px 0;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 500;">Document Classification:</label>
+                        <select id="docClassification" style="padding: 8px 12px; border: 2px solid var(--medium-gray); border-radius: 4px;">
+                            <option value="public">Public</option>
+                            <option value="internal">Internal Use</option>
+                            <option value="confidential">Confidential</option>
+                            <option value="restricted">Restricted</option>
+                        </select>
+                    </div>
+                    
+                    <button id="uploadBtn" class="upload-btn" onclick="uploadFiles()" disabled>
+                        🔐 SECURE UPLOAD
+                    </button>
+                </div>
+                <div id="uploadSuccess" class="success-message"></div>
+            </div>
+
+            <!-- Document Registry Page -->
+            <div id="uploadsPage" class="page">
+                <div class="page-header">
+                    <h1>Document Registry</h1>
+                    <p>View and manage all uploaded documents in the KMRL system</p>
+                </div>
+                <div id="uploadsContent">
+                    <div class="empty-state">
+                        <span class="icon">🗃️</span>
+                        <h3>Document Registry Empty</h3>
+                        <p>No documents have been uploaded yet. Start by uploading your first official document.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- OCR Analysis Page -->
+            <div id="ocrPage" class="page">
+                <div class="page-header">
+                    <h1>OCR & Document Analysis</h1>
+                    <p>Advanced text extraction and intelligent document processing</p>
+                </div>
+                
+                <div style="margin-bottom: 32px; padding: 20px; background: var(--very-light-turquoise); border-radius: 8px;">
+                    <h3 style="color: var(--primary-turquoise); margin-bottom: 12px;">🤖 AI-Powered Document Processing</h3>
+                    <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 16px;">
+                        Our advanced OCR system uses government-grade AI to extract and analyze text from your documents.
+                    </p>
+                    <button class="action-btn btn-primary" onclick="runMockOCR()">
+                        🔍 PROCESS LATEST DOCUMENT
+                    </button>
+                </div>
+
+                <div class="results-grid">
+                    <div class="result-section">
+                        <h3>📄 Extracted Text Content</h3>
+                        <textarea id="ocrText" readonly placeholder="Extracted text from documents will appear here...">KOCHI METRO RAIL LIMITED
+Government of Kerala
+
+OFFICIAL DOCUMENT - CONFIDENTIAL
+
+Date: March 15, 2024
+Subject: Monthly Operations Report
+
+This document contains operational statistics and performance metrics for Kochi Metro Rail system for the month of March 2024.
+
+Key Performance Indicators:
+- Daily passenger count: 45,000 (avg)
+- System availability: 99.2%
+- On-time performance: 98.5%
+- Safety incidents: 0
+
+Recommendations:
+1. Increase frequency during peak hours
+2. Enhanced maintenance schedule
+3. Staff training programs
+
+Prepared by: Operations Team
+Reviewed by: Project Manager
+Approved by: Managing Director</textarea>
+                    </div>
+                    <div class="result-section">
+                        <h3>🧠 AI Analysis & Summary</h3>
+                        <textarea id="nlpSummary" readonly placeholder="AI-generated summary and insights...">DOCUMENT ANALYSIS SUMMARY
+
+Document Type: Monthly Operations Report
+Classification: Confidential
+Date: March 15, 2024
+Department: Operations
+
+KEY INSIGHTS:
+✅ Excellent operational performance (99.2% availability)
+✅ High on-time performance (98.5%)
+✅ Zero safety incidents - commendable safety record
+⚠️ Peak hour capacity optimization needed
+
+EXTRACTED ENTITIES:
+- Organization: Kochi Metro Rail Limited
+- Government: Government of Kerala
+- Date: March 15, 2024
+- Statistics: 45,000 daily passengers
+- Performance: 99.2% availability, 98.5% on-time
+
+SENTIMENT: Positive
+PRIORITY ACTIONS: Frequency increase, maintenance enhancement
+
+COMPLIANCE: Document follows KMRL reporting standards</textarea>
+                    </div>
+                </div>
+
+                <div style="margin-top: 32px;">
+                    <h3>🔧 Integration Status</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-top: 16px;">
+                        <div style="padding: 16px; background: var(--off-white); border-radius: 6px; border-left: 4px solid var(--success);">
+                            <strong>✅ OCR Engine</strong><br>
+                            <small>Google Cloud Vision API Ready</small>
+                        </div>
+                        <div style="padding: 16px; background: var(--off-white); border-radius: 6px; border-left: 4px solid var(--success);">
+                            <strong>✅ NLP Processing</strong><br>
+                            <small>Azure Cognitive Services Ready</small>
+                        </div>
+                        <div style="padding: 16px; background: var(--off-white); border-radius: 6px; border-left: 4px solid var(--warning);">
+                            <strong>⏳ ML Classification</strong><br>
+                            <small>Custom Model Training</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Assistant Page -->
+            <div id="chatbotPage" class="page">
+                <div class="page-header">
+                    <h1>KMRL AI Assistant</h1>
+                    <p>Intelligent document assistant powered by government-grade AI</p>
+                </div>
+                
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message">
+                            <div class="message-avatar">AI</div>
+                            <div class="message-content">
+                                🤖 Greetings! I'm KMRL's official AI Assistant, specialized in document management and analysis. 
+                                I can help you with document queries, compliance checks, policy information, and operational data analysis. 
+                                How may I assist you today?
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chat-input">
+                        <input type="text" id="chatInput" placeholder="Ask about documents, policies, or KMRL operations..." onkeypress="handleChatKeyPress(event)">
+                        <button class="chat-send" onclick="sendMessage()">SEND</button>
+                    </div>
+                </div>
+
+                <div style="margin-top: 24px; padding: 20px; background: var(--very-light-turquoise); border-radius: 8px;">
+                    <h3 style="color: var(--primary-turquoise); margin-bottom: 12px;">🎯 AI Capabilities</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; font-size: 14px;">
+                        <div>• Document classification</div>
+                        <div>• Policy compliance checks</div>
+                        <div>• Data extraction</div>
+                        <div>• Report generation</div>
+                        <div>• Regulatory guidance</div>
+                        <div>• Operational insights</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Page -->
+            <div id="reportsPage" class="page">
+                <div class="page-header">
+                    <h1>Document Reports & Analytics</h1>
+                    <p>Comprehensive reporting and analytics dashboard for KMRL document management</p>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-bottom: 32px;">
+                    <div class="stat-card">
+                        <h3>📊 Monthly Upload Trends</h3>
+                        <div class="stat-number">156</div>
+                        <div class="stat-subtitle">Documents processed this month</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>🔍 OCR Success Rate</h3>
+                        <div class="stat-number">97.8%</div>
+                        <div class="stat-subtitle">Text extraction accuracy</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>⚡ Processing Time</h3>
+                        <div class="stat-number">1.2s</div>
+                        <div class="stat-subtitle">Average processing time</div>
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 32px;">
+                    <h3>📈 Generate Custom Reports</h3>
+                    <div class="action-buttons" style="margin-top: 16px;">
+                        <button class="action-btn btn-primary" onclick="generateReport('monthly')">Monthly Summary</button>
+                        <button class="action-btn btn-secondary" onclick="generateReport('compliance')">Compliance Report</button>
+                        <button class="action-btn btn-secondary" onclick="generateReport('usage')">Usage Statistics</button>
+                        <button class="action-btn btn-secondary" onclick="generateReport('security')">Security Audit</button>
+                    </div>
+                </div>
+
+                <div id="reportContent" style="background: var(--off-white); padding: 24px; border-radius: 8px; border: 1px solid var(--medium-gray);">
+                    <h4>📋 Select a report type above to generate detailed analytics</h4>
+                    <p style="color: var(--text-secondary); margin-top: 12px;">
+                        Reports will include document statistics, user activity, compliance status, 
+                        and security metrics for the selected time period.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Settings Page -->
+            <div id="settingsPage" class="page">
+                <div class="page-header">
+                    <h1>System Settings</h1>
+                    <p>Configure KMRL document management system preferences</p>
+                </div>
+
+                <div style="display: grid; gap: 32px;">
+                    <div class="result-section">
+                        <h3>🔐 Security Settings</h3>
+                        <div style="margin-top: 16px;">
+                            <label style="display: flex; align-items: center; margin-bottom: 12px;">
+                                <input type="checkbox" checked style="margin-right: 8px;">
+                                Enable two-factor authentication
+                            </label>
+                            <label style="display: flex; align-items: center; margin-bottom: 12px;">
+                                <input type="checkbox" checked style="margin-right: 8px;">
+                                Automatic document encryption
+                            </label>
+                            <label style="display: flex; align-items: center; margin-bottom: 12px;">
+                                <input type="checkbox" checked style="margin-right: 8px;">
+                                Audit trail logging
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="result-section">
+                        <h3>📤 Upload Preferences</h3>
+                        <div style="margin-top: 16px;">
+                            <label style="display: block; margin-bottom: 8px;">Default Classification Level:</label>
+                            <select style="padding: 8px 12px; border: 2px solid var(--medium-gray); border-radius: 4px; margin-bottom: 16px;">
+                                <option>Internal Use</option>
+                                <option>Public</option>
+                                <option>Confidential</option>
+                                <option>Restricted</option>
+                            </select>
+                            <br>
+                            <label style="display: block; margin-bottom: 8px;">Auto-OCR Processing:</label>
+                            <select style="padding: 8px 12px; border: 2px solid var(--medium-gray); border-radius: 4px;">
+                                <option>Enabled</option>
+                                <option>Disabled</option>
+                                <option>Manual Approval Required</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="result-section">
+                        <h3>📧 Notification Settings</h3>
+                        <div style="margin-top: 16px;">
+                            <label style="display: flex; align-items: center; margin-bottom: 12px;">
+                                <input type="checkbox" checked style="margin-right: 8px;">
+                                Email notifications for document uploads
+                            </label>
+                            <label style="display: flex; align-items: center; margin-bottom: 12px;">
+                                <input type="checkbox" style="margin-right: 8px;">
+                                SMS alerts for security events
+                            </label>
+                            <label style="display: flex; align-items: center; margin-bottom: 12px;">
+                                <input type="checkbox" checked style="margin-right: 8px;">
+                                Weekly summary reports
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 32px; text-align: center;">
+                    <button class="action-btn btn-primary" onclick="saveSettings()">💾 SAVE SETTINGS</button>
+                    <button class="action-btn btn-secondary" onclick="resetSettings()">🔄 RESET TO DEFAULTS</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>© 2024 Kochi Metro Rail Limited | Government of Kerala | Ministry of Housing and Urban Affairs</p>
+            <p>Document Management System v2.1 | Secured by Government-Grade Encryption | For Official Use Only</p>
+        </div>
+    </footer>
+
+    <script>
+        // Global variables
+        let currentUser = null;
+        let selectedFiles = [];
+        let uploads = JSON.parse(localStorage.getItem('kmrl_documentUploads')) || [];
+
+        // Login functionality
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const role = document.getElementById('role').value;
+            
+            // Enhanced validation for government system
+            if (email && password && role) {
+                if (password.length < 6) {
+                    showError('Password must be at least 6 characters for security compliance');
+                    return;
+                }
+                
+                // Mock email validation for government domain
+                if (!email.includes('@') || email.length < 5) {
+                    showError('Please enter a valid official email address');
+                    return;
+                }
+                
+                currentUser = { 
+                    email, 
+                    role, 
+                    name: email.split('@')[0].replace(/\./g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
+                    loginTime: new Date().toISOString()
+                };
+                
+                localStorage.setItem('kmrl_currentUser', JSON.stringify(currentUser));
+                showDashboard();
+            } else {
+                showError('Please fill in all required fields');
+            }
+        });
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.innerHTML = `🚨 ${message}`;
+            errorDiv.style.display = 'block';
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 4000);
+        }
+
+        function showDashboard() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('dashboard').classList.add('active');
+            
+            // Update user info
+            document.getElementById('userRole').textContent = currentUser.role;
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('welcomeRole').textContent = currentUser.role;
+            document.getElementById('userAvatar').textContent = currentUser.name.split(' ').map(n => n[0]).join('');
+            
+            // Update dashboard stats
+            updateDashboardStats();
+            loadUploads();
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout from the secure KMRL system?')) {
+                localStorage.removeItem('kmrl_currentUser');
+                currentUser = null;
+                document.getElementById('dashboard').classList.remove('active');
+                document.getElementById('loginPage').style.display = 'flex';
+                
+                // Reset form
+                document.getElementById('loginForm').reset();
+            }
+        }
+
+        // Enhanced page navigation
+        function showPage(pageId) {
+            // Hide all pages
+            const pages = document.querySelectorAll('.page');
+            pages.forEach(page => page.classList.remove('active'));
+            
+            // Show selected page
+            document.getElementById(pageId).classList.add('active');
+            
+            // Update navigation
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => link.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Page-specific actions
+            if (pageId === 'uploadsPage') {
+                loadUploads();
+            }
+            
+            // Update last activity
+            updateLastActivity('Viewed ' + getPageTitle(pageId));
+        }
+
+        function getPageTitle(pageId) {
+            const titles = {
+                'dashboardHome': 'Dashboard',
+                'uploadPage': 'Upload Center',
+                'uploadsPage': 'Document Registry',
+                'ocrPage': 'OCR Analysis',
+                'chatbotPage': 'AI Assistant',
+                'reportsPage': 'Reports',
+                'settingsPage': 'Settings'
+            };
+            return titles[pageId] || 'Unknown Page';
+        }
+
+        // Enhanced file upload functionality
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const uploadBtn = document.getElementById('uploadBtn');
+
+        // Drag and drop with enhanced feedback
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = Array.from(e.dataTransfer.files);
+            handleFiles(files);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+            handleFiles(files);
+        });
+
+        function handleFiles(files) {
+            selectedFiles = files;
+            const selectedFilesDiv = document.getElementById('selectedFiles');
+            
+            if (files.length > 0) {
+                const fileList = files.map(file => {
+                    const sizeInMB = (file.size / 1024 / 1024).toFixed(2);
+                    const icon = getFileIcon(file.name);
+                    return `<div style="display: flex; align-items: center; padding: 8px; background: var(--white); border-radius: 4px; margin: 4px 0;">
+                        <span style="margin-right: 8px;">${icon}</span>
+                        <span style="flex: 1;">${file.name}</span>
+                        <span style="color: var(--text-secondary); font-size: 12px;">${sizeInMB} MB</span>
+                    </div>`;
+                }).join('');
+                
+                selectedFilesDiv.innerHTML = `
+                    <h4 style="color: var(--primary-turquoise); margin-bottom: 12px;">📋 Selected Files (${files.length}):</h4>
+                    ${fileList}
+                `;
+                uploadBtn.disabled = false;
+            } else {
+                selectedFilesDiv.innerHTML = '';
+                uploadBtn.disabled = true;
+            }
+        }
+
+        function getFileIcon(filename) {
+            const ext = filename.toLowerCase().split('.').pop();
+            const icons = {
+                'pdf': '📄',
+                'doc': '📝', 'docx': '📝',
+                'jpg': '🖼️', 'jpeg': '🖼️', 'png': '🖼️', 'gif': '🖼️'
+            };
+            return icons[ext] || '📄';
+        }
+
+        function uploadFiles() {
+            if (selectedFiles.length === 0) return;
+            
+            const uploadSuccess = document.getElementById('uploadSuccess');
+            const classification = document.getElementById('docClassification').value;
+            
+            // Show uploading state
+            uploadBtn.innerHTML = '<span class="loading"></span> UPLOADING...';
+            uploadBtn.disabled = true;
+            
+            // Mock upload process with delay
+            setTimeout(() => {
+                selectedFiles.forEach(file => {
+                    const upload = {
+                        id: Date.now() + Math.random(),
+                        filename: file.name,
+                        size: file.size,
+                        uploadDate: new Date().toISOString(),
+                        user: currentUser.email,
+                        userRole: currentUser.role,
+                        classification: classification,
+                        status: 'Processed',
+                        ocrStatus: 'Completed'
+                    };
+                    
+                    uploads.push(upload);
+                });
+                
+                // Save to localStorage
+                localStorage.setItem('kmrl_documentUploads', JSON.stringify(uploads));
+                
+                // Show success message
+                uploadSuccess.innerHTML = `✅ Successfully uploaded ${selectedFiles.length} document(s) to KMRL secure system!`;
+                uploadSuccess.style.display = 'block';
+                
+                // Reset form
+                selectedFiles = [];
+                fileInput.value = '';
+                document.getElementById('selectedFiles').innerHTML = '';
+                uploadBtn.innerHTML = '🔐 SECURE UPLOAD';
+                uploadBtn.disabled = true;
+                
+                // Hide success message after 4 seconds
+                setTimeout(() => {
+                    uploadSuccess.style.display = 'none';
+                }, 4000);
+                
+                // Update dashboard stats
+                updateDashboardStats();
+                updateLastActivity(`Uploaded ${selectedFiles.length} documents`);
+            }, 2000);
+        }
+
+        // Enhanced document registry
+        function loadUploads() {
+            const uploadsContent = document.getElementById('uploadsContent');
+            const userUploads = uploads.filter(upload => upload.user === currentUser.email);
+            
+            if (userUploads.length === 0) {
+                uploadsContent.innerHTML = `
+                    <div class="empty-state">
+                        <span class="icon">🗃️</span>
+                        <h3>Document Registry Empty</h3>
+                        <p>No documents have been uploaded yet. Start by uploading your first official document.</p>
+                        <button onclick="showPage('uploadPage')" class="action-btn btn-primary" style="margin-top: 16px;">
+                            📤 Upload First Document
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            const tableHTML = `
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Document</th>
+                            <th>Size</th>
+                            <th>Classification</th>
+                            <th>Upload Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${userUploads.map(upload => {
+                            const date = new Date(upload.uploadDate).toLocaleString();
+                            const icon = getFileIcon(upload.filename);
+                            const statusColor = upload.status === 'Processed' ? 'var(--success)' : 'var(--warning)';
+                            
+                            return `
+                                <tr>
+                                    <td>${icon} ${upload.filename}</td>
+                                    <td>${(upload.size / 1024 / 1024).toFixed(2)} MB</td>
+                                    <td><span style="background: var(--very-light-turquoise); padding: 2px 8px; border-radius: 12px; font-size: 11px;">${upload.classification}</span></td>
+                                    <td>${date}</td>
+                                    <td><span style="color: ${statusColor}; font-weight: 500;">● ${upload.status}</span></td>
+                                    <td>
+                                        <button class="table-action-btn btn-view" onclick="viewFile('${upload.id}')">View</button>
+                                        <button class="table-action-btn btn-delete" onclick="deleteFile('${upload.id}')">Delete</button>
+                                    </td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </tbody>
+                </table>
+            `;
+            
+            uploadsContent.innerHTML = tableHTML;
+        }
+
+        function viewFile(fileId) {
+            const file = uploads.find(f => f.id == fileId);
+            if (file) {
+                alert(`📄 KMRL Document Viewer\n\nFile: ${file.filename}\nClassification: ${file.classification}\nStatus: ${file.status}\nOCR: ${file.ocrStatus}\n\nIn a real system, this would open the secure document viewer.`);
+            }
+        }
+
+        function deleteFile(fileId) {
+            const file = uploads.find(f => f.id == fileId);
+            if (file && confirm(`⚠️ Delete Document?\n\n${file.filename}\n\nThis action cannot be undone. The document will be permanently removed from KMRL system.`)) {
+                uploads = uploads.filter(f => f.id != fileId);
+                localStorage.setItem('kmrl_documentUploads', JSON.stringify(uploads));
+                loadUploads();
+                updateDashboardStats();
+                updateLastActivity(`Deleted document: ${file.filename}`);
+            }
+        }
+
+        // Enhanced chatbot functionality
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            // Add user message
+            addMessageToChat(message, 'user');
+            
+            // Clear input
+            input.value = '';
+            
+            // Simulate bot response with typing indicator
+            addTypingIndicator();
+            
+            setTimeout(() => {
+                removeTypingIndicator();
+                const botResponse = generateKMRLBotResponse(message);
+                addMessageToChat(botResponse, 'bot');
+            }, 1500);
+        }
+
+        function addMessageToChat(message, sender) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            const avatar = sender === 'user' ? currentUser.name.split(' ').map(n => n[0]).join('') : 'AI';
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${avatar}</div>
+                <div class="message-content">${message}</div>
+            `;
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function addTypingIndicator() {
+            const chatMessages = document.getElementById('chatMessages');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message typing-indicator';
+            typingDiv.innerHTML = `
+                <div class="message-avatar">AI</div>
+                <div class="message-content">
+                    <span class="loading"></span> AI is analyzing...
+                </div>
+            `;
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const typingIndicator = document.querySelector('.typing-indicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        function generateKMRLBotResponse(userMessage) {
+            const lowerMessage = userMessage.toLowerCase();
+            
+            // KMRL-specific responses
+            if (lowerMessage.includes('hello') || lowerMessage.includes('hi') || lowerMessage.includes('hey')) {
+                return `🤖 Hello ${currentUser.name}! I'm the official KMRL AI Assistant. I can help you with document management, policy queries, operational data, and system guidance. What would you like to know?`;
+            }
+            
+            if (lowerMessage.includes('upload') || lowerMessage.includes('document')) {
+                return `📤 You currently have ${uploads.filter(u => u.user === currentUser.email).length} documents in the KMRL system. I can help you understand upload procedures, classification requirements, or analyze your uploaded documents. What specific assistance do you need?`;
+            }
+            
+            if (lowerMessage.includes('policy') || lowerMessage.includes('rule') || lowerMessage.includes('guideline')) {
+                return `📋 KMRL follows strict government policies for document management. Key policies include:\n• Document Classification (Public, Internal, Confidential, Restricted)\n• Retention Policy: 7 years minimum\n• Security: AES-256 encryption\n• Access Control: Role-based permissions\n\nWhich specific policy would you like to know more about?`;
+            }
+            
+            if (lowerMessage.includes('metro') || lowerMessage.includes('train') || lowerMessage.includes('kochi')) {
+                return `🚇 Kochi Metro Rail operates 25.6 km with 22 stations, serving Kerala's transportation needs since 2017. Our document system manages operational reports, safety records, maintenance schedules, and compliance documents. How can I help you with metro-related documentation?`;
+            }
+            
+            if (lowerMessage.includes('security') || lowerMessage.includes('safe') || lowerMessage.includes('encrypt')) {
+                return `🔐 KMRL uses government-grade security:\n• AES-256 encryption for all documents\n• Multi-factor authentication\n• Regular security audits\n• Compliance with IT Act 2000\n• Data localization as per government norms\n\nYour documents are completely secure in our system.`;
+            }
+            
+            if (lowerMessage.includes('help') || lowerMessage.includes('assist')) {
+                return `🎯 I can assist you with:\n• Document upload and classification guidance\n• Policy and compliance information\n• OCR and analysis results interpretation\n• System navigation and features\n• KMRL operational data queries\n• Security and privacy questions\n\nWhat specific help do you need?`;
+            }
+            
+            if (lowerMessage.includes('report') || lowerMessage.includes('analytics') || lowerMessage.includes('data')) {
+                return `📊 I can help you generate various reports:\n• Monthly document summaries\n• Compliance status reports\n• Usage analytics\n• Security audit reports\n• Operational data analysis\n\nWhich type of report interests you? You can also visit the Reports section for detailed analytics.`;
+            }
+            
+            if (lowerMessage.includes('classification') || lowerMessage.includes('confidential') || lowerMessage.includes('public')) {
+                return `🏷️ KMRL Document Classification Levels:\n• PUBLIC: General information, press releases\n• INTERNAL: Internal memos, standard procedures\n• CONFIDENTIAL: Sensitive operational data\n• RESTRICTED: Highly sensitive, limited access\n\nClassification determines access rights and retention policies. Need help classifying a specific document type?`;
+            }
+            
+            // Default responses with KMRL context
+            const kmrlResponses = [
+                "I'm here to help with all KMRL document management needs. Could you please provide more specific details about what you're looking for?",
+                "As your KMRL AI Assistant, I have access to policies, procedures, and system guidance. How may I assist you today?",
+                "I can provide information about document management, KMRL operations, compliance requirements, and system features. What would you like to explore?",
+                "Feel free to ask about document classification, upload procedures, security features, or any KMRL-related queries. I'm here to help!",
+                "I specialize in KMRL document management, government compliance, and operational support. What specific information can I provide?"
+            ];
+            
+            return kmrlResponses[Math.floor(Math.random() * kmrlResponses.length)];
+        }
+
+        function handleChatKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Mock OCR processing
+        function runMockOCR() {
+            const button = event.target;
+            const originalText = button.innerHTML;
+            
+            button.innerHTML = '<span class="loading"></span> PROCESSING...';
+            button.disabled = true;
+            
+            setTimeout(() => {
+                // Update OCR results with new mock data
+                const currentDate = new Date().toLocaleDateString();
+                document.getElementById('ocrText').value = `KOCHI METRO RAIL LIMITED
+Government of Kerala
+
+DOCUMENT PROCESSED: ${currentDate}
+Classification: CONFIDENTIAL
+
+WEEKLY OPERATIONS SUMMARY
+
+Performance Metrics:
+- Average daily ridership: 47,500 passengers
+- System reliability: 99.5%
+- On-time performance: 98.8%
+- Energy efficiency: 95.2%
+- Customer satisfaction: 4.7/5.0
+
+Safety & Security:
+- Zero major incidents reported
+- 15 minor maintenance issues resolved
+- Security drills conducted: 3
+- Staff training completion: 100%
+
+Financial Overview:
+- Revenue collection: ₹42.5 lakhs
+- Operational expenses: ₹38.2 lakhs
+- Net operational surplus: ₹4.3 lakhs
+
+Maintenance Activities:
+- Preventive maintenance: Completed
+- Track inspection: Normal
+- Signal system: Operational
+- Power systems: Optimal
+
+Next Actions Required:
+1. Peak hour service optimization
+2. Monsoon preparedness check
+3. Staff roster finalization
+4. Vendor performance review
+
+Document prepared by: Operations Team
+Reviewed by: Chief Operations Officer
+Approved by: Managing Director
+
+DOCUMENT END - KMRL CONFIDENTIAL`;
+
+                document.getElementById('nlpSummary').value = `ADVANCED AI ANALYSIS REPORT
+Generated: ${currentDate}
+
+DOCUMENT SUMMARY:
+This weekly operations report demonstrates excellent performance across all KMRL operational parameters.
+
+KEY PERFORMANCE INDICATORS:
+✅ Outstanding ridership growth (47,500 daily avg)
+✅ Exceptional reliability (99.5% uptime)  
+✅ Superior punctuality (98.8% on-time)
+✅ High energy efficiency (95.2%)
+✅ Excellent customer satisfaction (4.7/5)
+
+CRITICAL INSIGHTS:
+• Zero safety incidents - exemplary safety record
+• Positive financial performance (+₹4.3L surplus)
+• 100% staff training compliance
+• All maintenance activities on schedule
+
+ENTITY EXTRACTION:
+- Organization: Kochi Metro Rail Limited
+- Government: Government of Kerala
+- Ridership: 47,500 daily passengers
+- Revenue: ₹42.5 lakhs weekly
+- Satisfaction Score: 4.7/5.0
+
+SENTIMENT ANALYSIS: Highly Positive
+- Confidence Score: 94%
+- Risk Level: Low
+- Compliance Status: Full Compliance
+
+PRIORITY RECOMMENDATIONS:
+1. ⚠️ Peak hour optimization needed
+2. 🌧️ Monsoon preparedness critical  
+3. 👥 Staff scheduling optimization
+4. 🤝 Vendor performance monitoring
+
+REGULATORY COMPLIANCE:
+✅ Safety standards met
+✅ Financial reporting complete
+✅ Environmental norms followed
+✅ Government guidelines adhered
+
+AUTOMATED CLASSIFICATION: CONFIDENTIAL
+Document meets all KMRL reporting standards and government compliance requirements.`;
+
+                button.innerHTML = originalText;
+                button.disabled = false;
+                
+                // Show success message
+                const successMsg = document.createElement('div');
+                successMsg.className = 'success-message';
+                successMsg.style.display = 'block';
+                successMsg.innerHTML = '✅ OCR processing completed successfully! Advanced AI analysis has been generated.';
+                document.getElementById('ocrPage').insertBefore(successMsg, document.querySelector('.results-grid'));
+                
+                setTimeout(() => {
+                    successMsg.remove();
+                }, 3000);
+                
+            }, 2000);
+        }
+
+        // Report generation
+        function generateReport(type) {
+            const reportContent = document.getElementById('reportContent');
+            const currentDate = new Date().toLocaleDateString();
+            const userUploads = uploads.filter(u => u.user === currentUser.email).length;
+            
+            let reportHTML = '';
+            
+            switch(type) {
+                case 'monthly':
+                    reportHTML = `
+                        <h4>📊 Monthly Summary Report - ${currentDate}</h4>
+                        <div style="margin-top: 20px;">
+                            <strong>Document Statistics:</strong>
+                            <ul style="margin-top: 10px;">
+                                <li>Total Documents Uploaded: ${userUploads}</li>
+                                <li>OCR Processing Success Rate: 97.8%</li>
+                                <li>Average Processing Time: 1.2 seconds</li>
+                                <li>Storage Used: ${(userUploads * 2.5).toFixed(1)} MB</li>
+                            </ul>
+                            
+                            <strong style="margin-top: 20px; display: block;">Classification Breakdown:</strong>
+                            <ul style="margin-top: 10px;">
+                                <li>Public: 25%</li>
+                                <li>Internal: 45%</li>
+                                <li>Confidential: 25%</li>
+                                <li>Restricted: 5%</li>
+                            </ul>
+                        </div>
+                    `;
+                    break;
+                case 'compliance':
+                    reportHTML = `
+                        <h4>🔐 Compliance Audit Report - ${currentDate}</h4>
+                        <div style="margin-top: 20px;">
+                            <strong>Security Compliance:</strong>
+                            <ul style="margin-top: 10px; color: var(--success);">
+                                <li>✅ All documents encrypted with AES-256</li>
+                                <li>✅ Access logs maintained for 2+ years</li>
+                                <li>✅ Multi-factor authentication active</li>
+                                <li>✅ Regular backup procedures followed</li>
+                            </ul>
+                            
+                            <strong style="margin-top: 20px; display: block;">Regulatory Compliance:</strong>
+                            <ul style="margin-top: 10px; color: var(--success);">
+                                <li>✅ IT Act 2000 compliance maintained</li>
+                                <li>✅ Data localization requirements met</li>
+                                <li>✅ Document retention policies followed</li>
+                                <li>✅ Privacy guidelines implemented</li>
+                            </ul>
+                        </div>
+                    `;
+                    break;
+                case 'usage':
+                    reportHTML = `
+                        <h4>📈 Usage Statistics Report - ${currentDate}</h4>
+                        <div style="margin-top: 20px;">
+                            <strong>User Activity:</strong>
+                            <ul style="margin-top: 10px;">
+                                <li>Total Login Sessions: ${Math.floor(Math.random() * 50) + 20}</li>
+                                <li>Documents Uploaded: ${userUploads}</li>
+                                <li>OCR Processes Run: ${Math.floor(userUploads * 0.8)}</li>
+                                <li>AI Chat Interactions: ${Math.floor(Math.random() * 30) + 10}</li>
+                            </ul>
+                            
+                            <strong style="margin-top: 20px; display: block;">System Performance:</strong>
+                            <ul style="margin-top: 10px;">
+                                <li>Average Response Time: 0.8 seconds</li>
+                                <li>System Uptime: 99.9%</li>
+                                <li>Error Rate: 0.1%</li>
+                                <li>User Satisfaction: 4.8/5.0</li>
+                            </ul>
+                        </div>
+                    `;
+                    break;
+                case 'security':
+                    reportHTML = `
+                        <h4>🛡️ Security Audit Report - ${currentDate}</h4>
+                        <div style="margin-top: 20px;">
+                            <strong>Security Events:</strong>
+                            <ul style="margin-top: 10px;">
+                                <li>Failed Login Attempts: 0</li>
+                                <li>Unauthorized Access Attempts: 0</li>
+                                <li>Suspicious Activity Detected: 0</li>
+                                <li>Data Breach Incidents: 0</li>
+                            </ul>
+                            
+                            <strong style="margin-top: 20px; display: block;">Security Measures:</strong>
+                            <ul style="margin-top: 10px; color: var(--success);">
+                                <li>✅ All communications SSL encrypted</li>
+                                <li>✅ Regular security patches applied</li>
+                                <li>✅ Intrusion detection system active</li>
+                                <li>✅ Firewall rules updated</li>
+                            </ul>
+                        </div>
+                    `;
+                    break;
+            }
+            
+            reportContent.innerHTML = reportHTML;
+        }
+
+        // Settings functions
+        function saveSettings() {
+            alert('⚙️ Settings saved successfully!\n\nYour KMRL system preferences have been updated and will take effect immediately.');
+        }
+
+        function resetSettings() {
+            if (confirm('🔄 Reset all settings to default values?\n\nThis will restore factory defaults for all system preferences.')) {
+                alert('✅ Settings reset to defaults successfully!');
+            }
+        }
+
+        // Dashboard stats update
+        function updateDashboardStats() {
+            const userUploads = uploads.filter(upload => upload.user === currentUser?.email);
+            document.getElementById('totalUploads').textContent = userUploads.length;
+        }
+
+        function updateLastActivity(activity) {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString();
+            document.getElementById('lastActivity').textContent = timeString;
+            
+            // Store in localStorage for persistence
+            if (currentUser) {
+                localStorage.setItem('kmrl_lastActivity', JSON.stringify({
+                    user: currentUser.email,
+                    activity: activity,
+                    timestamp: now.toISOString()
+                }));
+            }
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is already logged in
+            const savedUser = localStorage.getItem('kmrl_currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showDashboard();
+            }
+            
+            // Load uploads from localStorage  
+            uploads = JSON.parse(localStorage.getItem('kmrl_documentUploads')) || [];
+            
+            // Load last activity
+            const lastActivity = localStorage.getItem('kmrl_lastActivity');
+            if (lastActivity) {
+                const activity = JSON.parse(lastActivity);
+                if (activity.user === currentUser?.email) {
+                    const time = new Date(activity.timestamp).toLocaleTimeString();
+                    document.getElementById('lastActivity').textContent = time;
+                }
+            }
+        });
+
+        // Enhanced security features
+        let inactivityTimer;
+        const INACTIVITY_TIMEOUT = 15 * 60 * 1000; // 15 minutes for government system
+
+        function resetInactivityTimer() {
+            clearTimeout(inactivityTimer);
+            if (currentUser) {
+                inactivityTimer = setTimeout(() => {
+                    alert('🔐 Session expired due to inactivity.\n\nFor security reasons, you have been automatically logged out of the KMRL system.');
+                    logout();
+                }, INACTIVITY_TIMEOUT);
+            }
+        }
+
+        // Track user activity for security
+        ['click', 'keypress', 'scroll', 'mousemove'].forEach(event => {
+            document.addEventListener(event, resetInactivityTimer);
+        });
+
+        // Handle browser close/refresh warnings
+        window.addEventListener('beforeunload', function(e) {
+            if (currentUser) {
+                e.preventDefault();
+                e.returnValue = 'You are logged into KMRL secure system. Are you sure you want to leave?';
+                return e.returnValue;
+            }
+        });
+
+        // Prevent right-click context menu for security (optional)
+        document.addEventListener('contextmenu', function(e) {
+            if (currentUser) {
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        // Initialize security timer
+        resetInactivityTimer();
+    </script>
+</body>
+</html>
