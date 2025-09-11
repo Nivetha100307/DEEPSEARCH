@@ -1,0 +1,11 @@
+fastapi==0.95.2
+uvicorn[standard]==0.22.0
+cryptography==41.0.3
+pyjwt==2.8.0
+passlib[bcrypt]==1.7.4
+pyotp==2.9.0
+sqlalchemy==2.0.22
+alembic==1.11.1
+pydantic==1.10.12
+python-multipart==0.0.6
+PyPDF2==3.0.1
